@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>和泉旅记 · Izumi Travel Notes</title>
+  <meta name="description" content="和泉旅记 —— 一份用 3D 地球记录的私人旅行地图" />
+
+  <!-- 字体：温馨中文 + 科技感英文 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- CesiumJS -->
+  <script src="https://cesium.com/downloads/cesiumjs/releases/1.118/Build/Cesium/Cesium.js"></script>
+  <link href="https://cesium.com/downloads/cesiumjs/releases/1.118/Build/Cesium/Widgets/widgets.css" rel="stylesheet" />
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f3c98b'/%3E%3Cstop offset='1' stop-color='%23d9825b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-size='38' text-anchor='middle' fill='%232b1c0e' font-family='serif' font-weight='700'%3E和%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 加载动画 -->
+  <div id="loader"><div class="l-inner">
+    <div class="l-mark">和泉旅记</div>
+    <div class="l-text">Loading the World…</div>
+  </div></div>
+
+  <!-- 顶部导航栏 -->
+  <header class="navbar" id="navbar">
+    <button class="back-btn" id="backBtn" title="返回上一级" style="display:none;">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4-4.6-4.6z"/></svg>
+    </button>
+
+    <div class="brand" id="brandHome" title="回到地球">
+      <span class="brand-mark">和</span>
+      <div class="brand-text">
+        <span class="brand-cn">和泉旅记</span>
+        <span class="brand-en">Izumi Travel Notes</span>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M10 2a8 8 0 015.29 13.71l5 5-1.42 1.42-5-5A8 8 0 1110 2zm0 2a6 6 0 100 12 6 6 0 000-12z"/></svg>
+        <input type="text" id="searchInput" placeholder="搜索大洲 / 国家 / 城市…" autocomplete="off" />
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+
+    <div class="nav-actions">
+      <button class="nav-btn" id="visitedToggle" title="只看去过的地方">
+        <span class="dot"></span> 去过 <em id="visitedCount">0</em>
+      </button>
+
+      <!-- 音乐控件 -->
+      <div class="music-ctrl" id="musicCtrl">
+        <button class="nav-btn music-toggle" id="musicToggle" title="背景音乐">
+          <svg class="ic-play" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 3v10.55A4 4 0 1014 17V7h4V3h-6z"/></svg>
+          <span id="musicLabel">音乐</span>
+        </button>
+        <div class="music-pop" id="musicPop">
+          <div class="mp-title" id="mpTitle">—</div>
+          <div class="mp-row">
+            <button class="mp-play" id="mpPlay" title="播放/暂停">
+              <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button class="mp-next" id="mpNext" title="下一首">
+              <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M6 5v14l9-7zM16 5h2v14h-2z"/></svg>
+            </button>
+            <input type="range" id="mpVol" min="0" max="100" value="55" title="音量" />
+          </div>
+        </div>
+      </div>
+
+      <button class="nav-btn" id="msgBtn" title="留言板">留言板</button>
+    </div>
+  </header>
+
+  <!-- 背景音乐播放器（音频元素） -->
+  <audio id="bgm" loop="false"></audio>
+
+  <!-- 面包屑 -->
+  <div class="breadcrumb" id="breadcrumb"></div>
+
+  <!-- Cesium 3D 地球容器 -->
+  <div id="cesiumContainer"></div>
+
+  <!-- 地图右下角图层提示 -->
+  <div class="map-hint" id="mapHint">拖动旋转地球 · 单击进入：大洲 › 国家 › 行政区块 › 城市</div>
+
+  <!-- 缩放按钮 -->
+  <div class="zoom-ctrl" id="zoomCtrl">
+    <button class="zoom-btn" id="zoomIn" title="放大">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
+    </button>
+    <button class="zoom-btn" id="zoomOut" title="缩小">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M5 11h14v2H5z"/></svg>
+    </button>
+  </div>
+
+  <!-- 行政区加载提示 -->
+  <div class="region-loading" id="regionLoading"></div>
+
+  <!-- 城市格子面板（大洲/国家视图时显示所含城市） -->
+  <aside class="grid-panel" id="gridPanel">
+    <div class="grid-panel-head">
+      <span id="gridPanelTitle">城市</span>
+      <button class="icon-btn" id="gridPanelClose" title="收起">×</button>
+    </div>
+    <div class="city-grid" id="cityGrid"></div>
+  </aside>
+
+  <!-- 城市详情面板（左侧滑出） -->
+  <aside class="detail-panel" id="detailPanel">
+    <button class="panel-close" id="detailClose" title="关闭">×</button>
+    <div class="detail-scroll" id="detailScroll">
+      <!-- 由 app.js 渲染 -->
+    </div>
+  </aside>
+
+  <!-- 留言板弹窗 -->
+  <div class="modal-mask" id="msgMask">
+    <div class="modal" id="msgModal">
+      <div class="modal-head">
+        <span>留言板 · 旅途寄语</span>
+        <button class="icon-btn" id="msgClose" title="关闭">×</button>
+      </div>
+      <p class="modal-tip">访客可在此留言（需 GitHub 账号登录）。只有管理员能修改站点内容。</p>
+      <div class="giscus" id="giscusMount"></div>
+    </div>
+  </div>
+
+
+  <script src="js/geo.js"></script>
+  <script src="js/world-data.js"></script>
+  <script src="js/data-store.js"></script>
+  <script src="js/globe.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
