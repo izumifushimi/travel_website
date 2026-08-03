@@ -164,7 +164,12 @@ const Globe = {
       const geojson = await this._fetchBoundary(co);
       this._drawRegions(geojson, { country: co, admLevel: co.src === 'cn' ? 'province' : 'adm1', province: null });
     } catch (e) {
-      this._loading(true, `${co.cn} 暂无行政区数据（运行 tools/build-adm1.py 生成）`);
+      // 中国已有本地后备，走到这里说明网络与本地文件都挂了，属异常；
+      // 外国则多半是没跑 build-adm1.py 生成数据。
+      const msg = co.src === 'cn'
+        ? `${co.cn} 行政区加载失败，请检查网络后重试`
+        : `${co.cn} 暂无行政区数据（运行 tools/build-adm1.py 生成）`;
+      this._loading(true, msg);
       setTimeout(() => this._loading(false), 2800);
       console.warn('boundary load failed for', co.iso3, e);
       return;
@@ -193,8 +198,16 @@ const Globe = {
   // 获取国家行政边界：中国用阿里 DataV，其他读取仓库内打包好的数据（同源，永不超时）
   async _fetchBoundary(co) {
     if (co.src === 'cn') {
-      return this._fetchJson('cn-100000',
-        'https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json');
+      // 优先阿里云 DataV（含 adcode，可下钻地级市）；断网/超时则回退到
+      // 仓库内打包好的 CHN.json（Natural Earth，仅省界、不可下钻），
+      // 保证至少能画出省级行政区，而不是弹一句误导性的报错。
+      try {
+        return await this._fetchJson('cn-100000',
+          'https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json');
+      } catch (e) {
+        console.warn('DataV 加载失败，回退本地 CHN.json', e);
+        return this._fetchJson('adm1-CHN', 'data/adm1/CHN.json');
+      }
     }
     // 外国行政区数据由 tools/build-adm1.py 预先下载并打包进仓库
     // 路径相对页面，GitHub Pages 同源直出，不依赖任何外部 CDN
