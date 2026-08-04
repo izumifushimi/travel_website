@@ -264,6 +264,9 @@ const App = {
         Globe.focusSight(s);
       });
     });
+    scroll.querySelectorAll('.d-gallery img[data-lb-idx]').forEach(el => {
+      el.addEventListener('click', () => this.openLightbox(city.images, +el.dataset.lbIdx));
+    });
     document.getElementById('detailPanel').classList.add('show');
   },
 
@@ -296,9 +299,27 @@ const App = {
   sectionGallery(images) {
     if (!images || !images.length) return `<div class="d-section"><h3>相册</h3><div class="d-empty-hint">待填写（把图片放进 data/images/ 后在 images 数组里写路径）</div></div>`;
     return `<div class="d-section"><h3>相册</h3><div class="d-gallery">
-      ${images.map(src => `<img src="${src}" loading="lazy" onclick="window.open('${src}','_blank')"/>`).join('')}
+      ${images.map((src, i) => `<img src="${src}" loading="lazy" data-lb-idx="${i}"/>`).join('')}
     </div></div>`;
   },
+
+  // ===== 相册灯箱 =====
+  lb: { images: [], idx: 0 },
+  openLightbox(images, idx) {
+    this.lb.images = images; this.lb.idx = idx;
+    document.getElementById('lbImg').src = images[idx];
+    document.getElementById('lbCount').textContent = `${idx + 1} / ${images.length}`;
+    document.getElementById('lightbox').classList.add('show');
+  },
+  closeLightbox() { document.getElementById('lightbox').classList.remove('show'); },
+  lightboxStep(delta) {
+    const n = this.lb.images.length;
+    if (!n) return;
+    this.lb.idx = (this.lb.idx + delta + n) % n;
+    document.getElementById('lbImg').src = this.lb.images[this.lb.idx];
+    document.getElementById('lbCount').textContent = `${this.lb.idx + 1} / ${n}`;
+  },
+  lightboxOpen() { return document.getElementById('lightbox').classList.contains('show'); },
 
   closeDetail() { document.getElementById('detailPanel').classList.remove('show'); },
 
@@ -327,7 +348,22 @@ const App = {
     document.getElementById('msgClose').addEventListener('click', () => mask.classList.remove('show'));
     mask.addEventListener('click', (e) => { if (e.target === mask) mask.classList.remove('show'); });
 
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { this.closeDetail(); mask.classList.remove('show'); } });
+    // 相册灯箱
+    const lb = document.getElementById('lightbox');
+    document.getElementById('lbClose').addEventListener('click', () => this.closeLightbox());
+    document.getElementById('lbPrev').addEventListener('click', (e) => { e.stopPropagation(); this.lightboxStep(-1); });
+    document.getElementById('lbNext').addEventListener('click', (e) => { e.stopPropagation(); this.lightboxStep(1); });
+    lb.addEventListener('click', (e) => { if (e.target === lb || e.target.id === 'lbImg') this.closeLightbox(); });
+
+    document.addEventListener('keydown', (e) => {
+      if (this.lightboxOpen()) {          // 灯箱打开时：Esc 关、左右切换
+        if (e.key === 'Escape') this.closeLightbox();
+        else if (e.key === 'ArrowLeft') this.lightboxStep(-1);
+        else if (e.key === 'ArrowRight') this.lightboxStep(1);
+        return;
+      }
+      if (e.key === 'Escape') { this.closeDetail(); mask.classList.remove('show'); }
+    });
   },
 
   // 懒加载 Giscus 留言板
