@@ -184,8 +184,14 @@ const Globe = {
     if (province.centroid) this.flyTo(province.centroid[0], province.centroid[1], 1.4e6);
     this._loading(true, `正在加载 ${province.regionName} 的地级市…`);
     try {
-      const url = `https://geo.datav.aliyun.com/areas_v3/bound/${province.adcode}_full.json`;
-      const geojson = await this._fetchJson('cn-' + province.adcode, url);
+      // 优先读仓库内打包好的地级市数据（同源、秒开）；缺失才走在线 DataV
+      let geojson;
+      try {
+        geojson = await this._fetchJson('cn-' + province.adcode, `data/adm1/cn/${province.adcode}.json`);
+      } catch (e) {
+        geojson = await this._fetchJson('cn-' + province.adcode + '-online',
+          `https://geo.datav.aliyun.com/areas_v3/bound/${province.adcode}_full.json`);
+      }
       this._drawRegions(geojson, { country: co, admLevel: 'city', province });
     } catch (e) {
       this._loading(true, '地级市数据加载失败');
@@ -198,15 +204,19 @@ const Globe = {
   // 获取国家行政边界：中国用阿里 DataV，其他读取仓库内打包好的数据（同源，永不超时）
   async _fetchBoundary(co) {
     if (co.src === 'cn') {
-      // 优先阿里云 DataV（含 adcode，可下钻地级市）；断网/超时则回退到
-      // 仓库内打包好的 CHN.json（Natural Earth，仅省界、不可下钻），
-      // 保证至少能画出省级行政区，而不是弹一句误导性的报错。
+      // 优先读仓库内打包好的 DataV 数据（同源、秒开、含 adcode/childrenNum 可下钻）。
+      // 本地缺失时才走阿里云 DataV 在线接口，再不行回退 Natural Earth 省界。
       try {
-        return await this._fetchJson('cn-100000',
-          'https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json');
+        return await this._fetchJson('cn-100000', 'data/adm1/cn/100000.json');
       } catch (e) {
-        console.warn('DataV 加载失败，回退本地 CHN.json', e);
-        return this._fetchJson('adm1-CHN', 'data/adm1/CHN.json');
+        console.warn('本地全国数据缺失，尝试在线 DataV', e);
+        try {
+          return await this._fetchJson('cn-100000-online',
+            'https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json');
+        } catch (e2) {
+          console.warn('DataV 也失败，回退本地 CHN.json（仅省界、不可下钻）', e2);
+          return this._fetchJson('adm1-CHN', 'data/adm1/CHN.json');
+        }
       }
     }
     // 外国行政区数据由 tools/build-adm1.py 预先下载并打包进仓库
