@@ -54,17 +54,21 @@ const App = {
     this.updateBreadcrumb();
   },
 
+  // 4 个直辖市（京津沪渝）本身是省级块，点一下直接进城市，不下钻到市辖区
+  MUNICIPALITIES: new Set([110000, 120000, 310000, 500000]),
+
   // 点击行政区块
   onRegionClick(m) {
-    // 中国省级且可下钻 → 进入地级市层
-    if (m.canDrill && !m.cities.length) {
+    const isMunicipality = m.admLevel === 'province' && this.MUNICIPALITIES.has(Number(m.adcode));
+    // 中国省级且可下钻（直辖市除外）→ 进入地级市层
+    if (m.canDrill && !isMunicipality) {
       this.path.province = { regionName: m.regionName, adcode: m.adcode, centroid: m.centroid };
       Globe.showProvince(m.country, m);
       this.openGridForProvince(m);
       this.updateBreadcrumb();
       return;
     }
-    // 区块内有城市
+    // 区块内有城市（直辖市，或已下钻到的地级市块）
     if (m.cities.length === 1) {
       this.navigate('city', m.cities[0]);
     } else if (m.cities.length > 1) {
