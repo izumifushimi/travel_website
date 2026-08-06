@@ -17,7 +17,7 @@ const WORLD = {
   countries: [
     // ===== 亚洲 =====
     { id: 'cn', iso3: 'CHN', cn: '中国',         en: 'China',        continent: 'asia', lon: 104,    lat: 35.5, src: 'cn' },
-    { id: 'tw', iso3: 'TWN', cn: '中华民国',     en: 'Taiwan',       continent: 'asia', lon: 120.96, lat: 23.7 },
+    { id: 'tw', iso3: 'TWN', cn: '台湾',         en: 'Taiwan',       continent: 'asia', lon: 120.96, lat: 23.7 },
     { id: 'jp', iso3: 'JPN', cn: '日本',         en: 'Japan',        continent: 'asia', lon: 138.2,  lat: 36.2 },
     { id: 'kr', iso3: 'KOR', cn: '韩国',         en: 'South Korea',  continent: 'asia', lon: 127.8,  lat: 36.5 },
     { id: 'kp', iso3: 'PRK', cn: '朝鲜',         en: 'North Korea',  continent: 'asia', lon: 127.5,  lat: 40.3 },
