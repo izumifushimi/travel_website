@@ -7,7 +7,7 @@
       "en":"Soochow",
       "lon": 120.62,"lat":31.3,
       "visited": true,
-      "rating": 4,
+      "rating": 3,
       "intro":"江南水乡，丝绸之城，古人云：“上有天堂，下有苏杭”。近20年苏州发展极快，是中国地级市发展典范",
       "foods":["松鼠鳜鱼","苏式汤面","蘇式月饼","响油鳝糊"],
       "culture":[
@@ -45,7 +45,7 @@
       "id": "wuxi",
       "country": "cn",
       "cn": "无锡",
-      "en":"wuhsi",
+      "en":"Wuhsi",
       "lon": 120.295,"lat":31.577,
       "visited": true,
       "rating": 4,
@@ -57,12 +57,39 @@
         {"cn":"梅园","en":"meiyuan garden","desc":"古典园林","lon":120.2186,"lat":31.5553},
         {"cn":"灵山大佛","en":"lingshan buddha","desc":"宗教场所","lon":120.09,"lat":31.43},
         {"cn":"南长街","en":"nanchang street","desc":"古镇","lon":120.315,"lat":31.558},
-        {"cn":"恒隆广场","en":"henglong plaza","desc":"商场","lon":120.297,"lat":31.574}
+        {"cn":"南禅寺","en":"nanchan temple","desc":"宗教场所","lon":120.297,"lat":31.574}
       ],
       "nature":[
         {"cn": "鼋头渚", "en": "Yuantouzhu Scenic Area", "desc": "湖", "lon":120.227 , "lat":31.523 },
         {"cn":"宜兴竹林","en":"yixing zhulin","desc":"森林","lon":119.70,"lat":31.16},
         {"cn": "鹅鼻嘴", "en": "ebizui park", "desc": "江", "lon":120.27 , "lat":31.93}
+      ],
+      "images":[]
+    },
+    {
+      "id": "shanghai",
+      "country": "cn",
+      "cn": "上海",
+      "en":"Shanghai",
+      "lon": 121.48,"lat":31.22,
+      "visited": true,
+      "rating": 4,
+      "intro":"中国大陆工商业金融业中心，经济第一市，中国外资桥头堡，亚洲第三都市",
+      "foods":["上海熏鱼","腌笃鲜","八宝鸭","牛肉年糕","本帮红烧肉","油爆大虾"],
+      "culture":[
+        { "cn":"外滩","en":"the bund of Shanghai","desc":"街","lon":121.48716,"lat":31.23886},
+        {"cn":"豫园","en":"yu yuan","desc":"古典园林","lon":121.49,"lat":31.23},
+        {"cn":"东方明珠","en":"dongfangmingzhu tower","desc":"电视塔","lon":121.4997,"lat":31.2397},
+        {"cn":"上海迪士尼","en":"Shanghai Disneyland","desc":"游乐园","lon":121.659,"lat":31.143},
+        {"cn":"武康大楼","en":"wukang building","desc":"建筑","lon":121.43362,"lat":31.20627},
+        {"cn":"上海野生动物园","en":"Shanghai safari zoo","desc":"动物园","lon":121.7218,"lat":31.0553},
+        {"cn":"上海海昌海洋公园","en":"Shanghai haichang ocean park","desc":"海洋馆","lon":121.905,"lat":30.91},
+        {"cn":"南翔古镇","en":"nanxiangguzhen","desc":"古镇","lon":121.3081,"lat":31.2907}
+      ],
+      "nature":[
+        {"cn": "滴水湖", "en": "dishui lake", "desc": "湖", "lon":121.93670 , "lat":30.89977},
+        {"cn":"西沙明珠湖","en":"xisha mingzhuhu","desc":"森林","lon":121.25,"lat":31.74}
+      
       ],
       "images":[]
     }
