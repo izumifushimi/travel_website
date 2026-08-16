@@ -418,17 +418,104 @@ html, body {
 }
 .modal-mask.show { display: flex; }
 .modal {
-  width: 640px; max-width: 100%; max-height: 86vh; overflow-y: auto;
+  width: 680px; max-width: 100%; max-height: 86vh; overflow-y: auto;
   background: var(--panel-bg); border: 1px solid var(--panel-border);
   border-radius: 20px; backdrop-filter: blur(var(--glass-blur));
   box-shadow: var(--shadow-warm); padding: 24px 26px;
 }
 .modal-head { display: flex; align-items: center; justify-content: space-between;
   font-family: var(--font-cn); font-size: 18px; color: var(--cream); margin-bottom: 6px; }
-.modal-tip { font-size: 12.5px; color: var(--text-dim); margin-bottom: 18px; line-height: 1.6; }
+.modal-tip { font-size: 12.5px; color: var(--text-dim); margin-bottom: 20px; line-height: 1.6; }
 .icon-btn { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.06);
   border: 1px solid var(--panel-border); color: var(--text); font-size: 18px; cursor: pointer; line-height: 1; transition: all .2s; }
 .icon-btn:hover { background: var(--terra); color: #fff; }
+
+/* 留言表单 */
+.gb-form { margin-bottom: 28px; }
+.gb-form-row { display: flex; gap: 12px; }
+.gb-form-group { flex: 1; margin-bottom: 14px; position: relative; }
+.gb-form-group input,
+.gb-form-group textarea {
+  width: 100%; padding: 12px 16px; border-radius: 12px;
+  background: rgba(255,255,255,.06); border: 1px solid var(--panel-border);
+  color: var(--text); font-size: 14px; font-family: var(--font-cn);
+  transition: all .25s; outline: none; resize: none;
+}
+.gb-form-group input:focus,
+.gb-form-group textarea:focus {
+  border-color: var(--warm);
+  background: rgba(255,255,255,.09);
+  box-shadow: 0 0 0 3px rgba(232,161,92,.12);
+}
+.gb-form-group input::placeholder,
+.gb-form-group textarea::placeholder {
+  color: var(--text-dim);
+}
+.gb-char-count {
+  position: absolute; right: 12px; bottom: 8px;
+  font-size: 11px; color: var(--text-dim);
+  pointer-events: none;
+}
+.gb-submit {
+  width: 100%; padding: 13px; border-radius: 999px;
+  background: linear-gradient(135deg, var(--warm), var(--terra));
+  border: none; color: #fff; font-size: 15px; font-weight: 500;
+  font-family: var(--font-cn); cursor: pointer;
+  transition: all .3s; box-shadow: 0 4px 16px var(--warm-glow);
+}
+.gb-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px var(--warm-glow);
+}
+.gb-submit:active { transform: translateY(0); }
+.gb-submit:disabled {
+  opacity: 0.5; cursor: not-allowed;
+  transform: none;
+}
+
+/* 留言列表 */
+.gb-messages {
+  max-height: 400px; overflow-y: auto;
+  padding-right: 6px;
+}
+.gb-loading,
+.gb-empty,
+.gb-error {
+  text-align: center; padding: 32px 20px;
+  color: var(--text-dim); font-size: 13px;
+}
+.gb-message {
+  padding: 16px; margin-bottom: 14px; border-radius: 14px;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06);
+  transition: all .2s;
+}
+.gb-message:hover {
+  background: rgba(255,255,255,.06);
+  border-color: var(--panel-border);
+}
+.gb-message-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 12px;
+}
+.gb-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--warm-soft), var(--terra));
+  display: grid; place-items: center;
+  font-family: var(--font-cn); font-size: 18px; font-weight: 600;
+  color: #2b1c0e; flex-shrink: 0;
+}
+.gb-meta { flex: 1; }
+.gb-name {
+  font-family: var(--font-cn); font-size: 14px; font-weight: 500;
+  color: var(--cream); margin-bottom: 2px;
+}
+.gb-time {
+  font-size: 11px; color: var(--text-dim);
+}
+.gb-content {
+  font-family: var(--font-cn); font-size: 14px; line-height: 1.7;
+  color: var(--text); word-wrap: break-word; white-space: pre-wrap;
+}
 
 /* ===== 地图上的城市/景点标记 ===== */
 .map-label {

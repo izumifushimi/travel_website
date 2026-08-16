@@ -398,9 +398,29 @@ const App = {
 
     // 留言板
     const mask = document.getElementById('msgMask');
-    document.getElementById('msgBtn').addEventListener('click', () => { mask.classList.add('show'); this.loadGiscus(); });
+    document.getElementById('msgBtn').addEventListener('click', () => {
+      mask.classList.add('show');
+      Guestbook.init();
+    });
     document.getElementById('msgClose').addEventListener('click', () => mask.classList.remove('show'));
     mask.addEventListener('click', (e) => { if (e.target === mask) mask.classList.remove('show'); });
+
+    // 留言板表单提交
+    const gbForm = document.getElementById('gbForm');
+    const gbMessage = document.getElementById('gbMessage');
+    const gbCharCount = document.getElementById('gbCharCount');
+
+    gbMessage.addEventListener('input', () => {
+      gbCharCount.textContent = gbMessage.value.length;
+    });
+
+    gbForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('gbName').value;
+      const email = document.getElementById('gbEmail').value;
+      const message = gbMessage.value;
+      Guestbook.submitMessage(name, email, message);
+    });
 
     // 相册灯箱
     const lb = document.getElementById('lightbox');
@@ -418,42 +438,7 @@ const App = {
       }
       if (e.key === 'Escape') { this.closeDetail(); mask.classList.remove('show'); }
     });
-  },
-
-  // 懒加载 Giscus 留言板
-  loadGiscus() {
-    const mount = document.getElementById('giscusMount');
-    if (mount.dataset.loaded) return;
-    if (!GISCUS_CONFIG.repo || GISCUS_CONFIG.repo.includes('你的')) {
-      mount.innerHTML = '<div class="d-empty-hint">留言板尚未配置。请在 js/app.js 顶部的 GISCUS_CONFIG 填写你的仓库信息（见 部署说明.md）。</div>';
-      return;
-    }
-    const s = document.createElement('script');
-    s.src = 'https://giscus.app/client.js';
-    s.setAttribute('data-repo', GISCUS_CONFIG.repo);
-    s.setAttribute('data-repo-id', GISCUS_CONFIG.repoId);
-    s.setAttribute('data-category', GISCUS_CONFIG.category);
-    s.setAttribute('data-category-id', GISCUS_CONFIG.categoryId);
-    s.setAttribute('data-mapping', 'title');
-    s.setAttribute('data-term', '和泉旅记 · 留言板');
-    s.setAttribute('data-strict', '0');
-    s.setAttribute('data-reactions-enabled', '1');
-    s.setAttribute('data-emit-metadata', '0');
-    s.setAttribute('data-input-position', 'top');
-    s.setAttribute('data-theme', 'dark_dimmed');
-    s.setAttribute('data-lang', 'zh-CN');
-    s.crossOrigin = 'anonymous'; s.async = true;
-    mount.appendChild(s);
-    mount.dataset.loaded = '1';
   }
-};
-
-// Giscus 配置（部署时填写，详见 部署说明.md）
-const GISCUS_CONFIG = {
-  repo: '你的用户名/你的仓库名',
-  repoId: '',
-  category: 'Announcements',
-  categoryId: ''
 };
 
 document.addEventListener('DOMContentLoaded', () => App.start());

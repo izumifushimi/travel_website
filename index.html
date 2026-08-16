@@ -134,8 +134,29 @@
         <span>留言板 · 旅途寄语</span>
         <button class="icon-btn" id="msgClose" title="关闭">×</button>
       </div>
-      <p class="modal-tip">访客可在此留言（需 GitHub 账号登录）。只有管理员能修改站点内容。</p>
-      <div class="giscus" id="giscusMount"></div>
+      <p class="modal-tip">在这里留下你的足迹和想法，分享你的旅行故事 ✨</p>
+
+      <!-- 留言表单 -->
+      <form class="gb-form" id="gbForm">
+        <div class="gb-form-row">
+          <div class="gb-form-group">
+            <input type="text" id="gbName" placeholder="昵称 *" required maxlength="50" />
+          </div>
+          <div class="gb-form-group">
+            <input type="email" id="gbEmail" placeholder="邮箱（选填）" maxlength="100" />
+          </div>
+        </div>
+        <div class="gb-form-group">
+          <textarea id="gbMessage" placeholder="写下你的留言... *" required maxlength="500" rows="4"></textarea>
+          <div class="gb-char-count"><span id="gbCharCount">0</span>/500</div>
+        </div>
+        <button type="submit" class="gb-submit" id="gbSubmit">发表留言</button>
+      </form>
+
+      <!-- 留言列表 -->
+      <div class="gb-messages" id="guestbookMessages">
+        <div class="gb-loading">加载中...</div>
+      </div>
     </div>
   </div>
 
@@ -146,6 +167,7 @@
   <script src="js/globe.js?v=3"></script>
   <script src="js/search.js?v=3"></script>
   <script src="js/music.js?v=3"></script>
+  <script src="js/guestbook.js?v=1"></script>
   <script src="js/app.js?v=3"></script>
 </body>
 </html>
