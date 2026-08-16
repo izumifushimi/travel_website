@@ -159,23 +159,71 @@ const App = {
     if (this.visitedOnly) cities = cities.filter(c => c.visited);
 
     if (!cities.length) {
-      grid.innerHTML = '<div class="d-empty-hint" style="grid-column:1/-1">暂无城市数据</div>';
+      grid.innerHTML = '<div class="d-empty-hint">暂无城市数据</div>';
     } else {
-      grid.innerHTML = cities.map(c => `
-        <div class="city-cell ${c.visited ? 'visited' : ''}" data-id="${c.id}">
-          <div class="cc-cn">${c.cn}</div>
-          <div class="cc-en">${c.en || ''}</div>
-          <div class="cc-stars">${'★'.repeat(c.rating || 0)}</div>
-        </div>`).join('');
-      grid.querySelectorAll('.city-cell').forEach(el => {
-        el.addEventListener('click', () => {
-          const city = Store.cities.find(c => c.id === el.dataset.id);
-          this.navigate('city', city);
-        });
-      });
+      // 如果是大洲视图，按国家分组
+      if (scope === 'continent') {
+        grid.innerHTML = this._renderCitiesGroupedByCountry(cities);
+      } else {
+        // 国家视图，直接列出
+        grid.innerHTML = cities.map(c => this._cityCellHtml(c)).join('');
+      }
+      this._bindCityCells(grid);
     }
     panel.classList.add('show');
   },
+
+  // 按国家分组渲染城市
+  _renderCitiesGroupedByCountry(cities) {
+    const countryMap = {
+      'cn': { name: '中国', flag: '🇨🇳' },
+      'jp': { name: '日本', flag: '🇯🇵' },
+      'th': { name: '泰国', flag: '🇹🇭' },
+      'us': { name: '美国', flag: '🇺🇸' },
+      'fr': { name: '法国', flag: '🇫🇷' },
+      'it': { name: '意大利', flag: '🇮🇹' },
+      'gb': { name: '英国', flag: '🇬🇧' },
+      'de': { name: '德国', flag: '🇩🇪' },
+      'es': { name: '西班牙', flag: '🇪🇸' },
+      'nl': { name: '荷兰', flag: '🇳🇱' },
+      'be': { name: '比利时', flag: '🇧🇪' },
+      'ch': { name: '瑞士', flag: '🇨🇭' },
+      'at': { name: '奥地利', flag: '🇦🇹' },
+      'cz': { name: '捷克', flag: '🇨🇿' },
+      'gr': { name: '希腊', flag: '🇬🇷' },
+      'tr': { name: '土耳其', flag: '🇹🇷' },
+      'ae': { name: '阿联酋', flag: '🇦🇪' },
+      'sg': { name: '新加坡', flag: '🇸🇬' },
+      'my': { name: '马来西亚', flag: '🇲🇾' },
+      'kr': { name: '韩国', flag: '🇰🇷' },
+      'au': { name: '澳大利亚', flag: '🇦🇺' },
+      'nz': { name: '新西兰', flag: '🇳🇿' },
+      'ca': { name: '加拿大', flag: '🇨🇦' }
+    };
+
+    // 按国家分组
+    const grouped = {};
+    cities.forEach(city => {
+      if (!grouped[city.country]) grouped[city.country] = [];
+      grouped[city.country].push(city);
+    });
+
+    // 渲染各组
+    return Object.entries(grouped).map(([countryCode, countryCities]) => {
+      const countryInfo = countryMap[countryCode] || { name: countryCode.toUpperCase(), flag: '🌍' };
+      return `
+        <div class="country-group">
+          <div class="country-group-header">
+            <span class="country-flag">${countryInfo.flag}</span>
+            <span class="country-name">${countryInfo.name}</span>
+            <span class="country-count">${countryCities.length}</span>
+          </div>
+          ${countryCities.map(c => this._cityCellHtml(c)).join('')}
+        </div>
+      `;
+    }).join('');
+  },
+
   closeGrid() { document.getElementById('gridPanel').classList.remove('show'); },
 
   // 中国省级：右侧列出该省下已记录的城市（引导下钻）
@@ -213,9 +261,11 @@ const App = {
 
   _cityCellHtml(c) {
     return `<div class="city-cell ${c.visited ? 'visited' : ''}" data-id="${c.id}">
-      <div class="cc-cn">${c.cn}</div>
+      <div class="city-cell-header">
+        <div class="cc-cn">${c.cn}</div>
+        <div class="cc-stars">${'★'.repeat(c.rating || 0)}</div>
+      </div>
       <div class="cc-en">${c.en || ''}</div>
-      <div class="cc-stars">${'★'.repeat(c.rating || 0)}</div>
     </div>`;
   },
 
